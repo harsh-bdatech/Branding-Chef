@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* ── Tokens ──────────────────────────────────────────────────────────────────
+   DESIGN.md "Tokens (final)". Raw values live here once; Tailwind reads them
+   as bg-ground, text-ink, border-line… Nothing else may introduce a colour. */
+:root {
+  --ground: #f4f5f3;
+  --surface: #ffffff;
+  --stone: #e8eae6;
+  --line: #dcded9;
+  --ink: #0f1012;
+  --ink-2: #2a2c30;
+  --muted: #5c6066;
+  --accent: #fd6a02;
+  --accent-ink: #b54700;
+  /* The pinned statement (Harsh, 2026-12-05: modelled on two26.studio's about section). */
+  --paper: #f8eee8;
+  --flame: #ff5400;
+  --flame-ink: #f9e2e1;
+  --paper-2: #f2e3da;
+  --tint-peach: #ffe2cc;
+  --tint-apricot: #ffd2a8;
+  --tint-sand: #f3e6c8;
+  --night: #0b0b0d;
+  --night-muted: #a3a7ae;
+  --header-h: 72px;
+  --shadow-rest: 0 1px 0 rgb(15 16 18 / 0.06), 0 20px 40px -24px rgb(15 16 18 / 0.22);
+  --shadow-lift: 0 30px 60px -20px rgb(15 16 18 / 0.28);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-paper: var(--paper);
+  --color-flame: var(--flame);
+  --color-flame-ink: var(--flame-ink);
+  --color-paper-2: var(--paper-2);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-apricot: var(--tint-apricot);
+  --color-tint-sand: var(--tint-sand);
+  --color-night: var(--night);
+  --color-night-muted: var(--night-muted);
+
+  --font-display: var(--font-funnel), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-statement: var(--font-bricolage), var(--font-funnel), system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --text-hero: clamp(40px, 5.6vw, 88px);
+  --text-hero--line-height: 1;
+  --text-story: clamp(48px, 7.2vw, 112px);
+  /* Width-led, capped by height so the whole statement fits one pinned screen (1440×900 → 67px).
+     Line height 1.14 leaves a clear lane between lines for the pills to sit in. */
+  --text-manifesto: clamp(34px, min(6vw, 7.4svh), 84px);
+  --text-manifesto--line-height: 1.14;
+  --text-manifesto--letter-spacing: -0.0125em;
+  --text-story--line-height: 1;
+  --text-h2: clamp(36px, 4.4vw, 64px);
+  --text-h2--line-height: 1;
+  --text-h3: clamp(22px, 2vw, 30px);
+  --text-h3--line-height: 1.15;
+  --text-lede: clamp(17px, 1.35vw, 20px);
+  --text-lede--line-height: 1.55;
+  --text-close: clamp(46px, 7vw, 112px);
+  --text-close--line-height: 0.95;
+
+  --radius-card: 20px;
+  --radius-panel: 12px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: 84px;
+  }
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+html {
+  background: var(--ground);
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+}
+
+/* The intro shows only while the head script's "loading" flag is up (JS on, motion allowed);
+   the page underneath holds still (about a second) until it lifts. */
+.loader {
+  display: none;
+}
+html.js.loading .loader,
+html.js .loader.lifting {
+  display: flex;
+}
+html.loading,
+html.loading body {
+  overflow: hidden;
+}
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+@media (min-width: 768px) {
+  body {
+    font-size: 18px;
+  }
+}
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+html {
+  scrollbar-color: #c5c8c2 var(--ground);
+  scrollbar-width: thin;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+a {
+  text-underline-offset: 0.22em;
+}
+
+/* ── Roles ───────────────────────────────────────────────────────────────── */
+/* "pinned": JS is running and motion is allowed, so scroll-orchestrated layouts may take over.
+   Without it (no JS, reduced motion) the same markup stays a plain, readable flow. */
+@custom-variant pinned {
+  @media (prefers-reduced-motion: no-preference) {
+    html.js & {
+      @slot;
+    }
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+@utility shadow-rest {
+  box-shadow: var(--shadow-rest);
+}
+@utility shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Lenis required rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+.lenis.lenis-smooth:not(.lenis-scrolling) iframe {
+  pointer-events: auto;
+}
+
+/* Entrances are an enhancement. Motion writes their starting state
+   inline in the server HTML, so without JS or with reduced motion everything is shown as final. */
+/* The chat FAQ without JS: every answer shown, so nothing is locked behind a script. */
+html:not(.js) [data-faq-answer] {
+  display: flex !important;
+  height: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+html:not(.js) [data-faq-answer] [style] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html:not(.js) [data-reveal],
+html:not(.js) #speed [style] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Anchored sections land just below the floating capsule (Lenis reads this too). */
+main section[id],
+#book {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+/* Every animation on the site is driven by GSAP, Motion, Lenis or three; no CSS transitions or
+   keyframes. This only stops browser defaults from moving under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}

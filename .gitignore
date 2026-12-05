@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets
+.env
+.env*.local
+
+# Local tooling, design workspace and scratch (not needed to run the site)
+.claude/
+.impeccable/
+.playwright-mcp/
+.assets-raw/
+.archive/
+tests/
+test-results/
+playwright-report/
+playwright.config.ts
+vowels-*.png
+
+# Internal working docs
+*.md
+*.pdf
