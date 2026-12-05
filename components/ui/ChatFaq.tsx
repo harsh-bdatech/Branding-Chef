@@ -109,7 +109,7 @@ export function ChatFaq({ items }: { items: ChatFaqItem[] }) {
                 aria-expanded={open === i}
                 aria-controls={`${id}-a${i}`}
                 onClick={() => choose(i)}
-                className={`flex min-h-[56px] items-center rounded-[80px] rounded-bl-none border-solid border-flame bg-paper-2 py-5 pl-8 pr-8 text-left font-sans text-[18px] font-medium leading-[1.2] text-ink-2 ${first ? "w-3/4 border min-[992px]:w-1/2" : "w-full border-0"}`}
+                className={`flex min-h-[56px] items-center rounded-[80px] rounded-bl-none border-solid border-flame bg-paper-2 py-4 pl-6 pr-6 text-left font-sans text-[16px] font-medium leading-[1.25] sm:py-5 sm:pl-8 sm:pr-8 sm:text-[18px] sm:leading-[1.2] text-ink-2 ${first ? "w-3/4 border min-[992px]:w-1/2" : "w-full border-0"}`}
               >
                 {item.meta ? (
                   <span className="flex flex-col gap-1.5">
@@ -130,13 +130,13 @@ export function ChatFaq({ items }: { items: ChatFaqItem[] }) {
               className="flex-row items-end justify-end gap-2"
               style={first ? { display: "flex" } : { display: "none", height: 0, opacity: 0, transform: "scale(0)" }}
             >
-              <div className="max-w-[68%] rounded-[32px] rounded-br-none border border-black/20 bg-paper py-6 pl-8 pr-8 md:pr-16">
-                <p data-text data-faq-text className="font-sans text-[18px] leading-[1.32] text-ink-2" style={first ? undefined : { opacity: 0, transform: "translateY(20px)" }}>
+              <div className="max-w-[84%] rounded-[24px] rounded-br-none border border-black/20 bg-paper px-5 py-4 sm:max-w-[68%] sm:rounded-[32px] sm:rounded-br-none sm:py-6 sm:pl-8 sm:pr-8 md:pr-16">
+                <p data-text data-faq-text className="font-sans text-[16px] leading-[1.4] text-ink-2 sm:text-[18px] sm:leading-[1.32]" style={first ? undefined : { opacity: 0, transform: "translateY(20px)" }}>
                   {item.a}
                 </p>
               </div>
-              <span data-logo aria-hidden="true" className="grid size-[58px] shrink-0 place-items-center rounded-full bg-flame" style={first ? undefined : { transform: "scale(0)" }}>
-                <Image src="/brand/mascot.png" alt="" width={44} height={44} className="size-11 rounded-full" />
+              <span data-logo aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-flame sm:size-[58px]" style={first ? undefined : { transform: "scale(0)" }}>
+                <Image src="/brand/mascot.png" alt="" width={44} height={44} className="size-8 rounded-full sm:size-11" />
               </span>
             </div>
           </li>

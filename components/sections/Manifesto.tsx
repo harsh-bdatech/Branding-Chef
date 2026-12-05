@@ -109,7 +109,7 @@ export function Manifesto() {
           <span data-progress className="absolute inset-0 bg-flame" />
         </span>
       </div>
-      <p className="mt-[clamp(24px,4svh,48px)] max-w-[1200px] text-center font-statement text-manifesto font-[750] text-pretty text-black [font-stretch:85%]">
+      <p className="mt-[clamp(24px,4svh,48px)] max-w-[1200px] text-center font-statement text-manifesto font-[750] max-md:text-[clamp(26px,min(8.4vw,4.6svh),36px)] text-pretty text-black [font-stretch:85%]">
         <span className="sr-only">{fullText}</span>
         <span aria-hidden="true">
           {words.map((w, wi) => {
@@ -129,7 +129,7 @@ export function Manifesto() {
                     <span className="pointer-events-none absolute left-[62%] top-[0.06em] z-10 -translate-x-1/2 -translate-y-1/2">
                       <span
                         data-pill
-                        className="block whitespace-nowrap rounded-[100px] bg-flame px-[1.05em] py-[0.6em] font-sans text-[clamp(12px,0.19em,15px)] font-medium leading-none tracking-normal text-flame-ink shadow-[0_6px_16px_-8px_rgb(255_84_0/0.6)]"
+                        className="block whitespace-nowrap rounded-[100px] bg-flame px-[1em] py-[0.5em] font-sans text-[clamp(11px,0.2em,15px)] font-medium leading-none tracking-normal text-flame-ink shadow-[0_6px_16px_-8px_rgb(255_84_0/0.6)]"
                         style={{ transform: `rotate(${tilt}deg)` }}
                       >
                         {w.tag}

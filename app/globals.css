@@ -57,10 +57,10 @@
   --text-hero: clamp(40px, 5.6vw, 88px);
   --text-hero--line-height: 1;
   --text-story: clamp(48px, 7.2vw, 112px);
-  /* Width-led, capped by height so the whole statement fits one pinned screen (1440×900 → 67px).
-     Line height 1.14 leaves a clear lane between lines for the pills to sit in. */
-  --text-manifesto: clamp(34px, min(6vw, 7.4svh), 84px);
-  --text-manifesto--line-height: 1.14;
+  /* Width-led, capped by height so the whole statement fits one pinned screen (1440×900 → 58px).
+     Line height 1.3 leaves a lane between lines as tall as a pill, so pills never cover words. */
+  --text-manifesto: clamp(28px, min(5.6vw, 6.4svh), 80px);
+  --text-manifesto--line-height: 1.3;
   --text-manifesto--letter-spacing: -0.0125em;
   --text-story--line-height: 1;
   --text-h2: clamp(36px, 4.4vw, 64px);
