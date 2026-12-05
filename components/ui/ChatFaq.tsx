@@ -109,7 +109,7 @@ export function ChatFaq({ items }: { items: ChatFaqItem[] }) {
                 aria-expanded={open === i}
                 aria-controls={`${id}-a${i}`}
                 onClick={() => choose(i)}
-                className={`flex min-h-[56px] items-center rounded-[80px] rounded-bl-none border-solid border-flame bg-paper-2 py-4 pl-6 pr-6 text-left font-sans text-[16px] font-medium leading-[1.25] sm:py-5 sm:pl-8 sm:pr-8 sm:text-[18px] sm:leading-[1.2] text-ink-2 ${first ? "w-3/4 border min-[992px]:w-1/2" : "w-full border-0"}`}
+                className={`flex min-h-[56px] items-center rounded-[80px] rounded-bl-none border-solid border-accent bg-paper-2 py-4 pl-6 pr-6 text-left font-sans text-[16px] font-medium leading-[1.25] sm:py-5 sm:pl-8 sm:pr-8 sm:text-[18px] sm:leading-[1.2] text-ink-2 ${first ? "w-3/4 border min-[992px]:w-1/2" : "w-full border-0"}`}
               >
                 {item.meta ? (
                   <span className="flex flex-col gap-1.5">
@@ -135,7 +135,7 @@ export function ChatFaq({ items }: { items: ChatFaqItem[] }) {
                   {item.a}
                 </p>
               </div>
-              <span data-logo aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-flame sm:size-[58px]" style={first ? undefined : { transform: "scale(0)" }}>
+              <span data-logo aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent sm:size-[58px]" style={first ? undefined : { transform: "scale(0)" }}>
                 <Image src="/brand/mascot.png" alt="" width={44} height={44} className="size-8 rounded-full sm:size-11" />
               </span>
             </div>

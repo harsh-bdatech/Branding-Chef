@@ -11,12 +11,11 @@
   --ink: #0f1012;
   --ink-2: #2a2c30;
   --muted: #5c6066;
+  /* The one orange: sampled from the logo. Every orange on the site is this colour (2026-12-06).
+     It is used for large display text, fills and marks; small text on it is ink, never white. */
   --accent: #fd6a02;
-  --accent-ink: #b54700;
   /* The pinned statement (Harsh, 2026-12-05: modelled on two26.studio's about section). */
   --paper: #f8eee8;
-  --flame: #ff5400;
-  --flame-ink: #f9e2e1;
   --paper-2: #f2e3da;
   --tint-peach: #ffe2cc;
   --tint-apricot: #ffd2a8;
@@ -37,10 +36,7 @@
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
   --color-paper: var(--paper);
-  --color-flame: var(--flame);
-  --color-flame-ink: var(--flame-ink);
   --color-paper-2: var(--paper-2);
   --color-tint-peach: var(--tint-peach);
   --color-tint-apricot: var(--tint-apricot);

@@ -22,11 +22,11 @@ const pinDistance = () => (window.innerWidth < 480 ? 1150 : window.innerWidth < 
  * inspected live:
  * - The section pins for 2200px of scroll (1550px under 992px wide, 1150px under 480px). Scrub
  *   is 0.8 (0.6 under 992px).
- * - Every letter starts at rgba(255,84,0,0.45). A wave runs through the paragraph across 85% of the
- *   timeline. Each letter goes #FF5400, scales to 1.12, tilts by a random ±4° and thickens (a 0.6px
+ * - Every letter starts at rgba(253,106,2,0.45). A wave runs through the paragraph across 85% of the
+ *   timeline. Each letter goes #fd6a02, scales to 1.12, tilts by a random ±4° and thickens (a 0.6px
  *   text-shadow on four sides) over 3.5 units, power1.out. It then settles back to scale 1, 0°, black
  *   over 3.5 units, power1.inOut.
- * - The pills: #FF5400 with #F9E2E1 text, 16px/500, padding 10.4px 24px, fully round, tilted. Each
+ * - The pills: #fd6a02 with ink text, 16px/500, padding 10.4px 24px, fully round, tilted. Each
  *   pops in over its word (from opacity 0, scale 0.6, y 24) with back.out(2) once the wave reaches it.
  * - Type: 80px on an 84px line, -1px tracking, centred, max 1040px wide. A small uppercase label
  *   (18px/500) sits 32px above it, all on #F8EEE8.
@@ -48,7 +48,7 @@ export function Manifesto() {
         const total = chars.length;
         const SPAN = 85;
 
-        gsap.set(chars, { color: "rgba(255, 84, 0, 0.45)", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(255,84,0,0)", transformOrigin: "center center", willChange: "transform, color" });
+        gsap.set(chars, { color: "rgba(253, 106, 2, 0.45)", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(253,106,2,0)", transformOrigin: "center center", willChange: "transform, color" });
         gsap.set(bar, { scaleX: 0, transformOrigin: "0% 50%" });
         gsap.set(pills, { opacity: 0, scale: 0.6, y: 24, transformOrigin: "center center" });
 
@@ -70,16 +70,16 @@ export function Manifesto() {
           tl.to(
             c,
             {
-              color: "#FF5400",
+              color: "#fd6a02",
               scale: 1.12,
               rotation: () => gsap.utils.random(-4, 4),
-              textShadow: "0.6px 0.6px 0 #FF5400, -0.6px -0.6px 0 #FF5400, 0.6px -0.6px 0 #FF5400, -0.6px 0.6px 0 #FF5400",
+              textShadow: "0.6px 0.6px 0 #fd6a02, -0.6px -0.6px 0 #fd6a02, 0.6px -0.6px 0 #fd6a02, -0.6px 0.6px 0 #fd6a02",
               duration: 3.5,
               ease: "power1.out",
             },
             at,
           );
-          tl.to(c, { color: "#000000", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(0,0,0,0)", duration: 3.5, ease: "power1.inOut" }, at + 3.5);
+          tl.to(c, { color: "#0f1012", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(0,0,0,0)", duration: 3.5, ease: "power1.inOut" }, at + 3.5);
         });
 
         // The hairline under the label fills with the sequence, so a pinned page never feels stuck.
@@ -101,15 +101,15 @@ export function Manifesto() {
   return (
     <section ref={root} id="manifesto" aria-labelledby="manifesto-label" className="flex h-svh flex-col items-center justify-center overflow-x-clip bg-paper px-5 pt-[var(--header-h)] md:px-10">
       <div className="flex flex-col items-center gap-3">
-        <p id="manifesto-label" className="flex items-center gap-2 font-sans text-[15px] font-medium uppercase leading-none tracking-[0.06em] text-black">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-flame" />
+        <p id="manifesto-label" className="flex items-center gap-2 font-sans text-[15px] font-medium uppercase leading-none tracking-[0.06em] text-ink">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
           {manifestoLabel}
         </p>
         <span aria-hidden="true" className="relative h-px w-20 overflow-hidden bg-black/10">
-          <span data-progress className="absolute inset-0 bg-flame" />
+          <span data-progress className="absolute inset-0 bg-accent" />
         </span>
       </div>
-      <p className="mt-[clamp(24px,4svh,48px)] max-w-[1200px] text-center font-statement text-manifesto font-[750] max-md:text-[clamp(26px,min(8.4vw,4.6svh),36px)] text-pretty text-black [font-stretch:85%]">
+      <p className="mt-[clamp(24px,4svh,48px)] max-w-[1200px] text-center font-statement text-manifesto font-[750] max-md:text-[clamp(26px,min(8.4vw,4.6svh),36px)] text-pretty text-ink [font-stretch:85%]">
         <span className="sr-only">{fullText}</span>
         <span aria-hidden="true">
           {words.map((w, wi) => {
@@ -129,7 +129,7 @@ export function Manifesto() {
                     <span className="pointer-events-none absolute left-[62%] top-[0.06em] z-10 -translate-x-1/2 -translate-y-1/2">
                       <span
                         data-pill
-                        className="block whitespace-nowrap rounded-[100px] bg-flame px-[1em] py-[0.5em] font-sans text-[clamp(11px,0.2em,15px)] font-medium leading-none tracking-normal text-flame-ink shadow-[0_6px_16px_-8px_rgb(255_84_0/0.6)]"
+                        className="block whitespace-nowrap rounded-[100px] bg-accent px-[1em] py-[0.5em] font-sans text-[clamp(11px,0.2em,15px)] font-medium leading-none tracking-normal text-ink shadow-[0_6px_16px_-8px_rgb(253_106_2/0.55)]"
                         style={{ transform: `rotate(${tilt}deg)` }}
                       >
                         {w.tag}

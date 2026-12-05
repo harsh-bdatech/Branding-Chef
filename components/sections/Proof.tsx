@@ -197,7 +197,7 @@ function Cards({ quotes, copy = false }: { quotes: readonly Quote[]; copy?: bool
       {quotes.map((q) => (
         <li key={q.name} className="flex">
           <figure className="flex w-full flex-col rounded-[20px] border border-line bg-surface p-7 shadow-rest pinned:w-[300px] md:p-8 md:pinned:w-[400px]">
-            <span aria-hidden="true" className="display text-[56px] leading-[0.6] text-accent-ink">
+            <span aria-hidden="true" className="display text-[56px] leading-[0.6] text-accent">
               &ldquo;
             </span>
             <blockquote className="display mt-4 text-[clamp(19px,1.5vw,22px)] leading-[1.4] tracking-[-0.01em] text-ink">{q.quote}</blockquote>

@@ -144,7 +144,7 @@ export function Hero() {
             {/* The full sentence, and the plain list of steps: shown without JS or motion, always read by screen readers. */}
             <div className="pinned:sr-only">
               <h1 id="hero-title" className="display mt-5 max-w-[19ch] text-hero tracking-[-0.035em]">
-                {hero.title.before} <span className="block text-accent-ink">{hero.title.em}</span>
+                {hero.title.before} <span className="block text-accent">{hero.title.em}</span>
               </h1>
               <ol className="mt-10 grid max-w-[900px] gap-x-8 gap-y-6 sm:grid-cols-2">
                 {hero.steps.map((s, i) => (
@@ -168,7 +168,7 @@ export function Hero() {
                     We{" "}
                     <span className="inline-grid overflow-clip pb-[0.14em] -mb-[0.14em] align-bottom [&>*]:col-start-1 [&>*]:row-start-1">
                       {hero.steps.map((s, i) => (
-                        <span key={s.word} data-verb style={i ? { opacity: 0 } : undefined} className="text-accent-ink">
+                        <span key={s.word} data-verb style={i ? { opacity: 0 } : undefined} className="text-accent">
                           {s.word}
                         </span>
                       ))}
@@ -186,7 +186,7 @@ export function Hero() {
                       </span>
                     ))}
                   </span>
-                  <span data-l2 style={{ opacity: 0 }} className="whitespace-nowrap text-accent-ink">
+                  <span data-l2 style={{ opacity: 0 }} className="whitespace-nowrap text-accent">
                     {hero.final.line2}
                   </span>
                 </Line>
