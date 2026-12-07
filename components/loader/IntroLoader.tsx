@@ -7,7 +7,7 @@ import { intro } from "@/content/copy";
 import { KadhaiArt } from "@/components/loader/KadhaiArt";
 
 /** When the page opens (s). */
-const SERVE_AT = 2.6;
+const SERVE_AT = 2.2;
 
 /**
  * The intro (Harsh, 2026-12-03: sleek, clean, smooth; no Skip): a kadhai drawn in one fine ink
@@ -15,7 +15,7 @@ const SERVE_AT = 2.6;
  * - The belly, rim and handles draw themselves (1.1 s, eased in and out), the curry settles in,
  *   the pan breathes gently, and thin wisps of steam keep drawing themselves upward and fading.
  * - "Cooking your brand." rises in under it; a hairline fills.
- * - At 2.6 s the page opens from the bottom up: the loader's lower edge rises like a curtain (1 s).
+ * - At 2.2 s the page opens from the bottom up: the loader's lower edge rises like a curtain (0.9 s).
  * Every load. Esc opens the page at once. Never with reduced motion or without JS (CSS gate
  * `html.js.loading`). Pure SVG and GSAP: on screen from the first frame.
  */
@@ -33,6 +33,10 @@ export function IntroLoader() {
     const q = gsap.utils.selector(el);
     const loops: gsap.core.Animation[] = [];
     let served = false;
+    // Every tween names its start and its end (fromTo, never from): React runs this effect twice in
+    // development, and a from() on the second run would read the first run's start as its end, so the
+    // pan and the curry stayed invisible. The context puts every inline style back on cleanup.
+    const ctx = gsap.context(() => {}, el);
 
     const serve = () => {
       if (served) return;
@@ -46,26 +50,33 @@ export function IntroLoader() {
       el.classList.add("lifting");
       html.classList.remove("loading");
       window.dispatchEvent(new Event(INTRO_EVENT));
-      gsap.to(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 1, ease: "power3.inOut", onComplete: () => setDone(true) });
+      gsap.to(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: "power3.inOut", onComplete: () => setDone(true) });
     };
 
     const film = gsap.timeline();
-    film
-      .set(q("[data-art]"), { opacity: 1 }, 0)
-      .from(q("[data-draw]"), { drawSVG: "0%", duration: 1.1, ease: "power2.inOut", stagger: 0.08 }, 0)
-      .from(q("[data-curry]"), { scale: 0.55, opacity: 0, transformOrigin: "50% 50%", duration: 0.9, ease: "power3.out" }, 0.65)
-      .fromTo(q("[data-line]"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.8, ease: "power3.out" }, 0.45)
-      .fromTo(q("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: SERVE_AT - 0.2, ease: "power1.inOut" }, 0)
-      .call(serve, [], SERVE_AT);
+    ctx.add(() => {
+      film
+        .set(q("[data-art]"), { opacity: 1 }, 0)
+        .fromTo(q("[data-draw]"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 1.1, ease: "power2.inOut", stagger: 0.08 }, 0)
+        .fromTo(
+          q("[data-curry]"),
+          { scale: 0.55, opacity: 0, transformOrigin: "50% 50%" },
+          { scale: 1, opacity: 1, duration: 0.9, ease: "power3.out" },
+          0.65,
+        )
+        .fromTo(q("[data-line]"), { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 0.8, ease: "power3.out" }, 0.45)
+        .fromTo(q("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: SERVE_AT - 0.2, ease: "power1.inOut" }, 0)
+        .call(serve, [], SERVE_AT);
 
-    // The pan breathes once it's drawn; the steam keeps rising.
-    loops.push(gsap.to(q("[data-float]"), { y: -3, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.1 }));
-    q("[data-steam]").forEach((s, i) => {
-      const wisp = gsap.timeline({ repeat: -1, delay: 0.85 + i * 0.45, repeatDelay: 0.2 });
-      wisp
-        .fromTo(s, { drawSVG: "0% 0%", y: 0, opacity: 1 }, { drawSVG: "0% 100%", y: -6, duration: 1.4, ease: "sine.inOut" })
-        .to(s, { drawSVG: "100% 100%", y: -14, opacity: 0.3, duration: 1.1, ease: "sine.in" });
-      loops.push(wisp);
+      // The pan breathes once it's drawn; the steam keeps rising.
+      loops.push(gsap.to(q("[data-float]"), { y: -3, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.1 }));
+      q("[data-steam]").forEach((s, i) => {
+        const wisp = gsap.timeline({ repeat: -1, delay: 0.85 + i * 0.45, repeatDelay: 0.2 });
+        wisp
+          .fromTo(s, { drawSVG: "0% 0%", y: 0, opacity: 1 }, { drawSVG: "0% 100%", y: -6, duration: 1.4, ease: "sine.inOut" })
+          .to(s, { drawSVG: "100% 100%", y: -14, opacity: 0.3, duration: 1.1, ease: "sine.in" });
+        loops.push(wisp);
+      });
     });
 
     // The safety net in the head script releases the page after 7 s whatever happens.
@@ -78,6 +89,7 @@ export function IntroLoader() {
       window.removeEventListener(INTRO_EVENT, onRelease);
       film.kill();
       loops.forEach((l) => l.kill());
+      if (!served) ctx.revert();
     };
   }, []);
 

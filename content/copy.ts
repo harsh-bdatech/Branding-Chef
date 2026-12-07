@@ -14,7 +14,6 @@ export type Emph = { before: string; em: string; after?: string };
  */
 export type StoryStep = { word: string; object: string; name: string; detail: string; you: string };
 export const hero = {
-  eyebrow: "Your done-for-you brand and content team",
   /** The full sentence: the real H1, read by screen readers and shown without JS or motion. */
   title: { before: "We build your brand: the plan, the scripts, the shoot, the edit and the posting.", em: "You just approve." },
   primary: "Book a free strategy call",
@@ -27,6 +26,23 @@ export const hero = {
     { word: "post", object: "everywhere.", name: "Post", detail: "Published consistently, in front of the people you want to reach.", you: "Watch it go live." },
   ] satisfies StoryStep[],
   final: { line1: "You just", line2: "approve.", name: "You approve", detail: "Nothing goes out until you say so. That's the whole job." },
+} as const;
+
+/**
+ * The hero sentence with a clip beside each task (direction A, Harsh 2026-12-08: "small pills of each
+ * section aside of each task"): the same words as hero.title, split so each job can carry its clip
+ * (recorded from the hero film's chapters, public/media/hero) and light up in turn. `name` and `you` come from hero.steps.
+ */
+export const heroFilm = {
+  lead: ["We", "build", "your", "brand:"],
+  jobs: [
+    { id: "plan", before: "the", job: "plan", after: ",", step: 0 },
+    { id: "scripts", before: "the", job: "scripts", after: ",", step: 1 },
+    { id: "shoot", before: "the", job: "shoot", after: ",", step: 2 },
+    { id: "edit", before: "the", job: "edit", after: "", step: 3 },
+    { id: "posting", before: "and the", job: "posting", after: ".", step: 4 },
+  ],
+  close: { id: "approve", before: "You just", job: "approve", after: "." },
 } as const;
 
 /** Straight after the story: one real video, so the words are backed by the work. */

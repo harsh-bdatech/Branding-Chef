@@ -48,7 +48,7 @@ export function Manifesto() {
         const total = chars.length;
         const SPAN = 85;
 
-        gsap.set(chars, { color: "rgba(253, 106, 2, 0.45)", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(253,106,2,0)", transformOrigin: "center center", willChange: "transform, color" });
+        gsap.set(chars, { color: "rgba(253, 106, 2, 0.45)", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(253,106,2,0)", transformOrigin: "center center", force3D: false });
         gsap.set(bar, { scaleX: 0, transformOrigin: "0% 50%" });
         gsap.set(pills, { opacity: 0, scale: 0.6, y: 24, transformOrigin: "center center" });
 
@@ -58,13 +58,15 @@ export function Manifesto() {
             start: "top top",
             end: () => `+=${pinDistance()}`,
             pin: true,
+            pinType: "transform",
             scrub: window.innerWidth < 992 ? 0.6 : 0.8,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
             fastScrollEnd: true,
           },
         });
 
+        // Letters stay 2D (force3D off): the colour change repaints them anyway, so one painted paragraph
+        // is cheaper than hundreds of GPU layers being created and dropped as the wave passes.
         chars.forEach((c, i) => {
           const at = (i / total) * SPAN;
           tl.to(
@@ -76,10 +78,11 @@ export function Manifesto() {
               textShadow: "0.6px 0.6px 0 #fd6a02, -0.6px -0.6px 0 #fd6a02, 0.6px -0.6px 0 #fd6a02, -0.6px 0.6px 0 #fd6a02",
               duration: 3.5,
               ease: "power1.out",
+              force3D: false,
             },
             at,
           );
-          tl.to(c, { color: "#0f1012", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(0,0,0,0)", duration: 3.5, ease: "power1.inOut" }, at + 3.5);
+          tl.to(c, { color: "#0f1012", scale: 1, rotation: 0, textShadow: "0px 0px 0px rgba(0,0,0,0)", duration: 3.5, ease: "power1.inOut", force3D: false }, at + 3.5);
         });
 
         // The hairline under the label fills with the sequence, so a pinned page never feels stuck.

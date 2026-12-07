@@ -135,8 +135,9 @@ export function ChatFaq({ items }: { items: ChatFaqItem[] }) {
                   {item.a}
                 </p>
               </div>
-              <span data-logo aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent sm:size-[58px]" style={first ? undefined : { transform: "scale(0)" }}>
-                <Image src="/brand/mascot.png" alt="" width={44} height={44} className="size-8 rounded-full sm:size-11" />
+              {/* The chef on his own (no disc behind him), mirrored so his pointing hand points at the answer (Harsh, 2026-12-07). */}
+              <span data-logo aria-hidden="true" className="block size-11 shrink-0 sm:size-[58px]" style={first ? undefined : { transform: "scale(0)" }}>
+                <Image src="/brand/mascot.png" alt="" width={58} height={58} className="size-full -scale-x-100" />
               </span>
             </div>
           </li>

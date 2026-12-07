@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, type Variants } from "motion/react";
 import { useReducedMotion, EASE } from "@/lib/motion";
@@ -45,8 +45,9 @@ export function Header() {
       const el = document.getElementById(n.id);
       if (el && el.getBoundingClientRect().top <= line) id = n.id;
     }
-    const foot = document.querySelector("footer");
-    if (foot && foot.getBoundingClientRect().top <= line) id = null;
+    // The footer sits under the page; it takes over once the page's end rises past the line.
+    const main = document.getElementById("main");
+    if (main && main.getBoundingClientRect().bottom <= line) id = null;
     setActive(id);
   };
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -134,6 +135,7 @@ export function Header() {
       <div className="relative z-10 mx-auto max-w-[1400px]">
         {/* The floating pill: fades in once the page has moved, with reading progress along its foot. */}
         <motion.div
+          data-header-pill
           aria-hidden="true"
           initial={false}
           animate={{ opacity: solid && !open ? 1 : 0 }}
@@ -206,8 +208,11 @@ export function Header() {
   );
 }
 
-/** A label whose letters roll up and are replaced from below, one after another, on hover or focus. */
-function Roll({ text, still }: { text: string; still: boolean }) {
+/**
+ * A label whose letters roll up and are replaced from below, one after another, on hover or focus.
+ * Memoised: when the current section changes, only the links re-render, not every letter.
+ */
+const Roll = memo(function Roll({ text, still }: { text: string; still: boolean }) {
   if (still) return <span className="relative">{text}</span>;
   return (
     <span className="relative">
@@ -226,7 +231,7 @@ function Roll({ text, still }: { text: string; still: boolean }) {
       </motion.span>
     </span>
   );
-}
+});
 
 function Arrow({ className = "", variants }: { className?: string; variants: Variants }) {
   return (

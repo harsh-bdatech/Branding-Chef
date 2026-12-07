@@ -47,6 +47,7 @@
   --font-display: var(--font-funnel), system-ui, sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-statement: var(--font-bricolage), var(--font-funnel), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), "Times New Roman", Georgia, serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -182,6 +183,25 @@ html:not(.js) [data-faq-answer] {
 html:not(.js) [data-faq-answer] [style] {
   opacity: 1 !important;
   transform: none !important;
+}
+/* While the loader is up, the hero's sentence and button wait hidden and its clips at scale 0, so
+   nothing under the loader can paint half-built or shift. The hero's script takes over from there;
+   if it never runs, the loader's 7 s safety net drops the class and everything shows as final. */
+html.loading #top [data-sentence],
+html.loading #top [data-after] {
+  visibility: hidden;
+}
+html.loading #top [data-frame] {
+  scale: 0;
+}
+/* Without JS the header's pill can't fade in on scroll, so it is always there (the nav stays legible
+   over the page), and the hero's clips show their poster images: browsers force player controls on
+   a video when scripts are off. */
+html:not(.js) [data-header-pill] {
+  opacity: 1 !important;
+}
+html:not(.js) [data-clip] {
+  display: none;
 }
 html:not(.js) [data-reveal],
 html:not(.js) #speed [style] {

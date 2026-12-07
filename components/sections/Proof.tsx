@@ -14,8 +14,12 @@ const SPEED = { faces: 46, words: 38 } as const;
  * with, by face and name, on one rail; what clients say, word for word, on a second rail running
  * the other way. Faces and quotes are deliberately separate: no face is paired with a quote
  * that isn't theirs.
- * - Both rails drift on their own, speed up with your (Lenis) scroll and follow its direction,
- *   then settle back. They only run while the section is on screen.
+ * - By default the two rails run on their own in opposite directions: faces to the left, quotes
+ *   to the right (Harsh, 2026-12-07). They are already running before the section arrives, so they
+ *   never start late.
+ * - Scrolling adds a touch of push: the rails speed up with your scroll and follow its direction,
+ *   then ease back to their own pace and direction; and each rail drifts a little further its own
+ *   way as the section passes (scrubbed, so it tracks the scroll exactly).
  * - Hovering a rail eases it to a stop; the Pause button stops both (WCAG 2.2.2).
  * - Reduced motion or no JS: no movement; the faces and the quotes are plain grids.
  * Each rail's second copy only exists to make the loop seamless and is hidden from assistive tech.
@@ -29,23 +33,25 @@ export function Proof() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const tracks = Array.from(root.current!.querySelectorAll<HTMLElement>("[data-rail]"));
+        const section = root.current!;
+        const tracks = Array.from(section.querySelectorAll<HTMLElement>("[data-rail]"));
         const rails = tracks.map((el) => ({ el, loop: null as gsap.core.Tween | null, held: false, ro: null as ResizeObserver | null }));
-        let dir = 1;
         let halted = false;
+        // Scroll push: a signed boost from the scroll's speed, fading back to 0 (the rails' own pace).
+        let kick = 0;
 
         const build = (r: (typeof rails)[number]) => {
           const set = r.el.firstElementChild as HTMLElement;
           const reverse = r.el.dataset.rail === "reverse";
           const speed = reverse ? SPEED.words : SPEED.faces;
           const at = r.loop ? r.loop.progress() : 0;
+          const ts = r.loop ? r.loop.timeScale() : 1;
           r.loop?.kill();
           const w = set.offsetWidth;
-          r.loop = gsap.fromTo(r.el, { x: reverse ? -w : 0 }, { x: reverse ? 0 : -w, duration: w / speed, ease: "none", repeat: -1, paused: true });
+          r.loop = gsap.fromTo(r.el, { x: reverse ? -w : 0 }, { x: reverse ? 0 : -w, duration: w / speed, ease: "none", repeat: -1, force3D: true });
           // Start far into the repeats so it can also run backwards without reaching the start.
           r.loop.totalTime(r.loop.duration() * 1000 + at * r.loop.duration());
-          r.loop.timeScale(r.held || halted ? 0 : dir);
-          if (ScrollTrigger.isInViewport(root.current!, 0)) r.loop.play();
+          r.loop.timeScale(ts);
         };
         rails.forEach((r) => {
           build(r);
@@ -53,40 +59,54 @@ export function Proof() {
           r.ro.observe(r.el.firstElementChild as HTMLElement);
         });
 
-        const settle = (r: (typeof rails)[number], to: number, duration: number) =>
-          r.loop && gsap.to(r.loop, { timeScale: to, duration, ease: "power2.out", overwrite: true });
+        // One smoothing step per frame (no tween is started per scroll event): each rail's speed eases
+        // toward its target (its own pace plus the scroll's push, or 0 when held or paused).
+        const step = (_t: number, dt: number) => {
+          const s = Math.min(dt, 100) / 1000;
+          kick *= Math.exp(-s / 0.5);
+          const ease = 1 - Math.exp(-s / 0.18);
+          rails.forEach((r) => {
+            if (!r.loop) return;
+            const target = halted || r.held ? 0 : 1 + kick;
+            const ts = r.loop.timeScale();
+            r.loop.timeScale(ts + (target - ts) * ease);
+          });
+        };
 
+        // Running from a screen before the section arrives until a screen after it leaves.
         const st = ScrollTrigger.create({
-          trigger: root.current,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => rails.forEach((r) => (self.isActive ? r.loop?.play() : r.loop?.pause())),
+          trigger: section,
+          start: "top bottom+=100%",
+          end: "bottom top-=100%",
+          onToggle: (self) => {
+            rails.forEach((r) => (self.isActive ? r.loop?.play() : r.loop?.pause()));
+            if (self.isActive) gsap.ticker.add(step);
+            else gsap.ticker.remove(step);
+          },
           onUpdate: (self) => {
-            if (halted) return;
-            const v = self.getVelocity();
-            if (Math.abs(v) < 20) return;
-            dir = v < 0 ? -1 : 1;
-            const boost = 1 + Math.min(Math.abs(v) / 450, 3);
-            rails.forEach((r) => {
-              if (r.held || !r.loop) return;
-              gsap.to(r.loop, { timeScale: dir * boost, duration: 0.25, ease: "power2.out", overwrite: true, onComplete: () => settle(r, dir, 1.2) });
-            });
+            // Scrolling down pushes the rails on their way, scrolling up pushes them back.
+            const v = gsap.utils.clamp(-3, 3, self.getVelocity() / 450);
+            if (Math.abs(v) > 0.05 && (Math.sign(v) !== Math.sign(kick) || Math.abs(v) > Math.abs(kick))) kick = v;
           },
         });
 
+        // A touch of scroll: each rail drifts a little further its own way as the section passes.
+        const push = gsap.timeline({ scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true } });
+        push.fromTo(section.querySelector("[data-push='faces']"), { x: 90 }, { x: -90, ease: "none", force3D: true }, 0);
+        push.fromTo(section.querySelector("[data-push='reverse']"), { x: -90 }, { x: 90, ease: "none", force3D: true }, 0);
+
         api.current.hold = (i, on) => {
-          const r = rails[i];
-          if (!r) return;
-          r.held = on;
-          if (!halted) settle(r, on ? 0 : dir, 0.6);
+          if (rails[i]) rails[i].held = on;
         };
         api.current.stop = (on) => {
           halted = on;
-          rails.forEach((r) => settle(r, on || r.held ? 0 : dir, on ? 0.4 : 0.6));
         };
 
         return () => {
+          gsap.ticker.remove(step);
           st.kill();
+          push.scrollTrigger?.kill();
+          push.kill();
           rails.forEach((r) => {
             r.ro?.disconnect();
             r.loop?.kill();
@@ -108,7 +128,9 @@ export function Proof() {
     onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && api.current.hold(i, true),
     onPointerLeave: (e: React.PointerEvent) => e.pointerType === "mouse" && api.current.hold(i, false),
   });
-  const edge = "pinned:[mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)]";
+  // The rails fade out at the screen's edges under two still gradients (a mask on the moving rails
+  // would be redrawn every frame).
+  const fade = "pointer-events-none absolute inset-y-0 z-10 hidden w-[5%] from-ground to-transparent pinned:block";
   const track = "mx-auto max-w-[1360px] px-5 md:px-10 pinned:mx-0 pinned:flex pinned:w-max pinned:max-w-none pinned:px-0";
 
   return (
@@ -136,25 +158,30 @@ export function Proof() {
         </Reveal>
       </div>
 
-      {/* The faces. */}
-      <Reveal delay={0.1} className="mt-12 md:mt-16">
-        <div {...hover(0)} className={edge}>
-          <div data-rail="faces" className={track}>
-            <Faces />
-            <Faces copy />
-          </div>
-        </div>
-      </Reveal>
+      <div className="relative mt-12 md:mt-16">
+        <span aria-hidden="true" className={`${fade} left-0 bg-linear-to-r`} />
+        <span aria-hidden="true" className={`${fade} right-0 bg-linear-to-l`} />
 
-      {/* The words, running the other way. */}
-      <Reveal delay={0.16} className="mt-5">
-        <div {...hover(1)} className={edge}>
-          <div data-rail="reverse" className={track}>
-            <Cards quotes={proof.quotes} />
-            <Cards quotes={proof.quotes} copy />
+        {/* The faces, running left. */}
+        <div {...hover(0)}>
+          <div data-push="faces">
+            <div data-rail="faces" className={track}>
+              <Faces />
+              <Faces copy />
+            </div>
           </div>
         </div>
-      </Reveal>
+
+        {/* The words, running right. */}
+        <div {...hover(1)} className="mt-5">
+          <div data-push="reverse">
+            <div data-rail="reverse" className={track}>
+              <Cards quotes={proof.quotes} />
+              <Cards quotes={proof.quotes} copy />
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -173,7 +200,7 @@ function Faces({ copy = false }: { copy?: boolean }) {
             <Image src={`/clients/${p.slug}.webp`} alt={copy ? "" : p.name} fill sizes="(min-width: 768px) 280px, 220px" className="object-cover" />
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(transparent,rgb(15_16_18/0.78))]" />
             {/* Their position, as a pill in the top-right corner. */}
-            <span className="absolute right-3 top-3 max-w-[calc(100%-24px)] truncate rounded-full bg-surface/90 px-3 py-1.5 text-[12px] font-semibold leading-none text-ink shadow-rest backdrop-blur-sm md:text-[13px]">
+            <span className="absolute right-3 top-3 max-w-[calc(100%-24px)] truncate rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold leading-none text-ink shadow-rest md:text-[13px]">
               {p.role}
             </span>
             <figcaption className="absolute inset-x-4 bottom-4 text-surface">
