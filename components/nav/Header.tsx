@@ -7,7 +7,7 @@ import { useReducedMotion, EASE } from "@/lib/motion";
 import { BOOKING_HREF, NAV } from "@/lib/site";
 import { getLenis } from "@/lib/lenis";
 import { PressLink } from "@/components/ui/Press";
-import { ChefMark } from "@/components/nav/ChefMark";
+import { LogoChef } from "@/components/nav/LogoChef";
 
 const ROLL = { duration: 0.32, ease: EASE } as const;
 const letterOut: Variants = { rest: { y: "0%", transition: ROLL }, hover: { y: "-100%", transition: ROLL } };
@@ -145,11 +145,8 @@ export function Header() {
 
         <nav aria-label="Main" className="relative flex h-14 items-center gap-3 pl-4 pr-1.5 md:h-16 md:pl-6 md:pr-2">
           <a href="#top" aria-label="BrandingChef, back to top" onClick={() => setOpen(false)} className="flex min-h-11 shrink-0 items-center">
-            {/* The chef stays mounted while the menu is open, so his progress is never lost. */}
-            <span data-header-logo className={open ? "hidden" : "flex items-center gap-1"}>
-              <ChefMark className="h-11 w-[46px] md:h-12 md:w-[50px]" />
-              <Image src="/brand/wordmark.webp" alt="" width={506} height={96} priority sizes="110px" className="h-[18px] w-auto md:h-5" />
-            </span>
+            {/* The original logo on load; the chef cooks as you scroll. Stays mounted while the menu is open, so his progress is never lost. */}
+            <LogoChef className={open ? "hidden" : "h-8 md:h-9"} />
             {open && <Image src="/brand/logo-on-dark-crop.webp" alt="" width={480} height={155} sizes="140px" className="h-8 w-auto md:h-9" />}
           </a>
 
