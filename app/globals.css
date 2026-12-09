@@ -47,7 +47,6 @@
   --font-display: var(--font-funnel), system-ui, sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-statement: var(--font-bricolage), var(--font-funnel), system-ui, sans-serif;
-  --font-serif: var(--font-instrument), "Times New Roman", Georgia, serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 

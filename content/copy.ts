@@ -14,6 +14,7 @@ export type Emph = { before: string; em: string; after?: string };
  */
 export type StoryStep = { word: string; object: string; name: string; detail: string; you: string };
 export const hero = {
+  eyebrow: "Your done-for-you brand and content team",
   /** The full sentence: the real H1, read by screen readers and shown without JS or motion. */
   title: { before: "We build your brand: the plan, the scripts, the shoot, the edit and the posting.", em: "You just approve." },
   primary: "Book a free strategy call",
